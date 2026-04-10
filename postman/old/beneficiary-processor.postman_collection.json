@@ -1,0 +1,2960 @@
+{
+  "info": {
+    "name": "Beneficiary Processor v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "processState",
+      "value": ""
+    },
+    {
+      "key": "currentStep",
+      "value": ""
+    },
+    {
+      "key": "modifiedState",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"health returns 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"artifact set version is v1\", function () { pm.expect(pm.response.json().artifactSetVersion).to.eql(\"v1\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Clean approve",
+      "item": [
+        {
+          "name": "Init",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "init"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processId\": \"postman-clean-approve\",\n  \"application\": {\n    \"payload\": {\n      \"beneficiary\": {\n        \"type\": \"FL_RESIDENT\",\n        \"inn\": \"744404355804\",\n        \"participationId\": \"TEST-536779508951\",\n        \"contacts\": {\n          \"phone\": \"+79801611004\",\n          \"email\": \"pa.test.01@example.com\"\n        },\n        \"status\": {\n          \"startDate\": \"2024-01-26\"\n        },\n        \"fl\": {\n          \"lastName\": \"Петров\",\n          \"firstName\": \"Алексей\",\n          \"middleName\": \"Анатольевич\",\n          \"birthDate\": \"1979-12-01\",\n          \"birthPlace\": \"гор. Магнитогорск Челябинской области\",\n          \"citizenshipCode\": \"RU\"\n        },\n        \"address\": {\n          \"registration\": {\n            \"addressLine\": \"350063, Краснодарский край, г Краснодар, ул им. Пушкина, д 6, кв 20\",\n            \"countryCode\": \"RU\"\n          }\n        },\n        \"idDoc\": {\n          \"typeCode\": \"21\",\n          \"typeName\": \"Паспорт РФ\",\n          \"series\": \"4507\",\n          \"number\": \"360952\",\n          \"issueDate\": \"2004-03-29\",\n          \"issuer\": \"ГУ МВД РОССИИ ПО Г. МОСКВЕ\",\n          \"issuerCode\": \"770-001\",\n          \"isForeignIdDoc\": false\n        },\n        \"tax\": {\n          \"usTaxResident\": false,\n          \"usResident\": false\n        }\n      }\n    },\n    \"context\": {\n      \"currentDate\": \"2026-03-30\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"init returns state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is RULES\", function () { pm.expect(pm.response.json().subtype).to.eql(\"RULES\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 1 current step is MAPPINGS\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"MAPPINGS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is MAPPINGS\", function () { pm.expect(pm.response.json().subtype).to.eql(\"MAPPINGS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 2 resolutionClass is CONTINUE\", function () { pm.expect(pm.response.json().context.facts.validation.resolutionClass).to.eql(\"CONTINUE\"); });",
+                  "pm.test(\"after execute 2 current step is DECISIONS\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"DECISIONS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is DECISIONS\", function () { pm.expect(pm.response.json().subtype).to.eql(\"DECISIONS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 3 decision outcome is APPROVE\", function () { pm.expect(pm.response.json().context.decisions.validation_outcome.outcome).to.eql(\"APPROVE\"); });",
+                  "pm.test(\"after execute 3 current step is SWITCH\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"SWITCH\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is SWITCH\", function () { pm.expect(pm.response.json().subtype).to.eql(\"SWITCH\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"final status is COMPLETE\", function () { pm.expect(pm.response.json().status).to.eql(\"COMPLETE\"); });",
+                  "pm.test(\"final outcome is APPROVE\", function () { pm.expect(pm.response.json().result.outcome).to.eql(\"APPROVE\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Approve with warnings",
+      "item": [
+        {
+          "name": "Init",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "init"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processId\": \"postman-approve-with-warnings\",\n  \"application\": {\n    \"payload\": {\n      \"beneficiary\": {\n        \"type\": \"FL_RESIDENT\",\n        \"inn\": \"744404355804\",\n        \"participationId\": \"TEST-536779508951\",\n        \"contacts\": {\n          \"phone\": \"+79801611004\",\n          \"email\": \"pa.test.01@example.com\"\n        },\n        \"status\": {\n          \"startDate\": \"2024-01-26\"\n        },\n        \"fl\": {\n          \"lastName\": \"Петров\",\n          \"firstName\": \"Алексей\",\n          \"middleName\": \"Анатольевич\",\n          \"birthDate\": \"1979-12-01\",\n          \"birthPlace\": \"гор. Магнитогорск Челябинской области\",\n          \"citizenshipCode\": \"RU\"\n        },\n        \"address\": {\n          \"registration\": {\n            \"addressLine\": \"350063, Краснодарский край, г Краснодар, ул им. Пушкина, д 6, кв 20\",\n            \"countryCode\": \"RU\"\n          }\n        },\n        \"idDoc\": {\n          \"typeCode\": \"21\",\n          \"typeName\": \"Паспорт РФ\",\n          \"series\": \"4507\",\n          \"number\": \"360952\",\n          \"issueDate\": \"2004-03-29\",\n          \"issuer\": \"ГУ МВД РОССИИ (Г. МОСКВА)\",\n          \"issuerCode\": \"770-001\",\n          \"isForeignIdDoc\": false\n        },\n        \"tax\": {\n          \"usTaxResident\": false,\n          \"usResident\": false\n        }\n      }\n    },\n    \"context\": {\n      \"currentDate\": \"2026-03-30\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"init returns state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is RULES\", function () { pm.expect(pm.response.json().subtype).to.eql(\"RULES\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 1 current step is MAPPINGS\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"MAPPINGS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is MAPPINGS\", function () { pm.expect(pm.response.json().subtype).to.eql(\"MAPPINGS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 2 resolutionClass is CONTINUE_WITH_WARNINGS\", function () { pm.expect(pm.response.json().context.facts.validation.resolutionClass).to.eql(\"CONTINUE_WITH_WARNINGS\"); });",
+                  "pm.test(\"after execute 2 current step is DECISIONS\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"DECISIONS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is DECISIONS\", function () { pm.expect(pm.response.json().subtype).to.eql(\"DECISIONS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 3 decision outcome is APPROVE\", function () { pm.expect(pm.response.json().context.decisions.validation_outcome.outcome).to.eql(\"APPROVE\"); });",
+                  "pm.test(\"after execute 3 current step is SWITCH\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"SWITCH\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is SWITCH\", function () { pm.expect(pm.response.json().subtype).to.eql(\"SWITCH\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"final status is COMPLETE\", function () { pm.expect(pm.response.json().status).to.eql(\"COMPLETE\"); });",
+                  "pm.test(\"final outcome is APPROVE\", function () { pm.expect(pm.response.json().result.outcome).to.eql(\"APPROVE\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Validation reject",
+      "item": [
+        {
+          "name": "Init",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "init"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processId\": \"postman-validation-reject\",\n  \"application\": {\n    \"payload\": {\n      \"beneficiary\": {\n        \"type\": \"FL_RESIDENT\",\n        \"inn\": \"744404355804\",\n        \"contacts\": {\n          \"phone\": \"+79801611004\",\n          \"email\": \"pa.test.01@example.com\"\n        },\n        \"status\": {\n          \"startDate\": \"2024-01-26\"\n        },\n        \"fl\": {\n          \"lastName\": \"Петров\",\n          \"firstName\": \"Алексей\",\n          \"middleName\": \"Анатольевич\",\n          \"birthDate\": \"1979-12-01\",\n          \"birthPlace\": \"гор. Магнитогорск Челябинской области\",\n          \"citizenshipCode\": \"RU\"\n        },\n        \"address\": {\n          \"registration\": {\n            \"addressLine\": \"350063, Краснодарский край, г Краснодар, ул им. Пушкина, д 6, кв 20\",\n            \"countryCode\": \"RU\"\n          }\n        },\n        \"idDoc\": {\n          \"typeCode\": \"21\",\n          \"typeName\": \"Паспорт РФ\",\n          \"series\": \"4507\",\n          \"number\": \"360952\",\n          \"issueDate\": \"2004-03-29\",\n          \"issuer\": \"ГУ МВД РОССИИ ПО Г. МОСКВЕ\",\n          \"issuerCode\": \"770-001\",\n          \"isForeignIdDoc\": false\n        },\n        \"tax\": {\n          \"usTaxResident\": false,\n          \"usResident\": false\n        }\n      }\n    },\n    \"context\": {\n      \"currentDate\": \"2026-03-30\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"init returns state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is RULES\", function () { pm.expect(pm.response.json().subtype).to.eql(\"RULES\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 1 current step is MAPPINGS\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"MAPPINGS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is MAPPINGS\", function () { pm.expect(pm.response.json().subtype).to.eql(\"MAPPINGS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 2 resolutionClass is VALIDATION_REJECT\", function () { pm.expect(pm.response.json().context.facts.validation.resolutionClass).to.eql(\"VALIDATION_REJECT\"); });",
+                  "pm.test(\"after execute 2 current step is DECISIONS\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"DECISIONS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is DECISIONS\", function () { pm.expect(pm.response.json().subtype).to.eql(\"DECISIONS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 3 decision outcome is REJECT\", function () { pm.expect(pm.response.json().context.decisions.validation_outcome.outcome).to.eql(\"REJECT\"); });",
+                  "pm.test(\"after execute 3 current step is SWITCH\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"SWITCH\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is SWITCH\", function () { pm.expect(pm.response.json().subtype).to.eql(\"SWITCH\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"final status is FAIL\", function () { pm.expect(pm.response.json().status).to.eql(\"FAIL\"); });",
+                  "pm.test(\"final outcome is REJECT\", function () { pm.expect(pm.response.json().result.outcome).to.eql(\"REJECT\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Compliance reject",
+      "item": [
+        {
+          "name": "Init",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "init"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processId\": \"postman-compliance-reject\",\n  \"application\": {\n    \"payload\": {\n      \"beneficiary\": {\n        \"type\": \"FL_RESIDENT\",\n        \"inn\": \"511201186251\",\n        \"participationId\": \"TEST-552976161977\",\n        \"contacts\": {\n          \"phone\": \"+79632449030\",\n          \"email\": \"pa.test.02@example.com\"\n        },\n        \"status\": {\n          \"startDate\": \"2023-05-29\"\n        },\n        \"fl\": {\n          \"lastName\": \"Стаценко\",\n          \"firstName\": \"Анастасия\",\n          \"middleName\": \"Владимировна\",\n          \"birthDate\": \"1999-11-12\",\n          \"birthPlace\": \"г. Мурманск\",\n          \"citizenshipCode\": \"US\"\n        },\n        \"address\": {\n          \"registration\": {\n            \"addressLine\": \"Мурманская обл, г Снежногорск, ул Мира, д 12, кв 187\",\n            \"countryCode\": \"RU\"\n          }\n        },\n        \"idDoc\": {\n          \"typeCode\": \"21\",\n          \"typeName\": \"Паспорт РФ\",\n          \"series\": \"4719\",\n          \"number\": \"671983\",\n          \"issueDate\": \"2019-11-13\",\n          \"issuer\": \"УМВД РОССИИ ПО МУРМАНСКОЙ ОБЛАСТИ\",\n          \"issuerCode\": \"510-001\",\n          \"isForeignIdDoc\": false\n        },\n        \"tax\": {\n          \"usTaxResident\": false,\n          \"usResident\": false\n        }\n      }\n    },\n    \"context\": {\n      \"currentDate\": \"2026-03-30\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"init returns state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is RULES\", function () { pm.expect(pm.response.json().subtype).to.eql(\"RULES\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 1 current step is MAPPINGS\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"MAPPINGS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is MAPPINGS\", function () { pm.expect(pm.response.json().subtype).to.eql(\"MAPPINGS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 2 resolutionClass is COMPLIANCE_REJECT\", function () { pm.expect(pm.response.json().context.facts.validation.resolutionClass).to.eql(\"COMPLIANCE_REJECT\"); });",
+                  "pm.test(\"after execute 2 current step is DECISIONS\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"DECISIONS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is DECISIONS\", function () { pm.expect(pm.response.json().subtype).to.eql(\"DECISIONS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"after execute 3 decision outcome is REJECT\", function () { pm.expect(pm.response.json().context.decisions.validation_outcome.outcome).to.eql(\"REJECT\"); });",
+                  "pm.test(\"after execute 3 current step is SWITCH\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"SWITCH\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"step returns current step\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"currentStep\", pm.response.text());",
+                  "pm.test(\"step type is PROCESS\", function () { pm.expect(pm.response.json().type).to.eql(\"PROCESS\"); });",
+                  "pm.test(\"step subtype is SWITCH\", function () { pm.expect(pm.response.json().subtype).to.eql(\"SWITCH\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"final status is FAIL\", function () { pm.expect(pm.response.json().status).to.eql(\"FAIL\"); });",
+                  "pm.test(\"final outcome is REJECT\", function () { pm.expect(pm.response.json().result.outcome).to.eql(\"REJECT\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 Error init missing application.context",
+      "item": [
+        {
+          "name": "Init missing application.context",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "init"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processId\": \"postman-error-init-context\",\n  \"application\": {\n    \"payload\": {\n      \"beneficiary\": {\n        \"type\": \"FL_RESIDENT\",\n        \"inn\": \"744404355804\",\n        \"participationId\": \"TEST-536779508951\",\n        \"contacts\": {\n          \"phone\": \"+79801611004\",\n          \"email\": \"pa.test.01@example.com\"\n        },\n        \"status\": {\n          \"startDate\": \"2024-01-26\"\n        },\n        \"fl\": {\n          \"lastName\": \"Петров\",\n          \"firstName\": \"Алексей\",\n          \"middleName\": \"Анатольевич\",\n          \"birthDate\": \"1979-12-01\",\n          \"birthPlace\": \"гор. Магнитогорск Челябинской области\",\n          \"citizenshipCode\": \"RU\"\n        },\n        \"address\": {\n          \"registration\": {\n            \"addressLine\": \"350063, Краснодарский край, г Краснодар, ул им. Пушкина, д 6, кв 20\",\n            \"countryCode\": \"RU\"\n          }\n        },\n        \"idDoc\": {\n          \"typeCode\": \"21\",\n          \"typeName\": \"Паспорт РФ\",\n          \"series\": \"4507\",\n          \"number\": \"360952\",\n          \"issueDate\": \"2004-03-29\",\n          \"issuer\": \"ГУ МВД РОССИИ ПО Г. МОСКВЕ\",\n          \"issuerCode\": \"770-001\",\n          \"isForeignIdDoc\": false\n        },\n        \"tax\": {\n          \"usTaxResident\": false,\n          \"usResident\": false\n        }\n      }\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"returns 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"error mentions application.context\", function () { pm.expect(pm.response.json().error).to.include(\"application.context\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "11 Error execute malformed state missing processId",
+      "item": [
+        {
+          "name": "Execute malformed state missing processId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"beneficiary.fl_resident.validation.mvp\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"returns 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"error mentions processId\", function () { pm.expect(pm.response.json().error).to.include(\"processId\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12 Error step on terminal state",
+      "item": [
+        {
+          "name": "Init",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "init"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processId\": \"postman-error-step-terminal\",\n  \"application\": {\n    \"payload\": {\n      \"beneficiary\": {\n        \"type\": \"FL_RESIDENT\",\n        \"inn\": \"744404355804\",\n        \"contacts\": {\n          \"phone\": \"+79801611004\",\n          \"email\": \"pa.test.01@example.com\"\n        },\n        \"status\": {\n          \"startDate\": \"2024-01-26\"\n        },\n        \"fl\": {\n          \"lastName\": \"Петров\",\n          \"firstName\": \"Алексей\",\n          \"middleName\": \"Анатольевич\",\n          \"birthDate\": \"1979-12-01\",\n          \"birthPlace\": \"гор. Магнитогорск Челябинской области\",\n          \"citizenshipCode\": \"RU\"\n        },\n        \"address\": {\n          \"registration\": {\n            \"addressLine\": \"350063, Краснодарский край, г Краснодар, ул им. Пушкина, д 6, кв 20\",\n            \"countryCode\": \"RU\"\n          }\n        },\n        \"idDoc\": {\n          \"typeCode\": \"21\",\n          \"typeName\": \"Паспорт РФ\",\n          \"series\": \"4507\",\n          \"number\": \"360952\",\n          \"issueDate\": \"2004-03-29\",\n          \"issuer\": \"ГУ МВД РОССИИ ПО Г. МОСКВЕ\",\n          \"issuerCode\": \"770-001\",\n          \"isForeignIdDoc\": false\n        },\n        \"tax\": {\n          \"usTaxResident\": false,\n          \"usResident\": false\n        }\n      }\n    },\n    \"context\": {\n      \"currentDate\": \"2026-03-30\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"init returns state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"state is terminal FAIL\", function () { pm.expect(pm.response.json().status).to.eql(\"FAIL\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step on terminal state",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"returns 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"error says terminal process\", function () { pm.expect(pm.response.json().error).to.match(/terminal process/i); });",
+                  "pm.test(\"error detail is XRuntimeError\", function () { pm.expect(pm.response.json().details.name).to.eql(\"XRuntimeError\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "13 Error execute on terminal state",
+      "item": [
+        {
+          "name": "Init",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "init"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processId\": \"postman-error-execute-terminal\",\n  \"application\": {\n    \"payload\": {\n      \"beneficiary\": {\n        \"type\": \"FL_RESIDENT\",\n        \"inn\": \"744404355804\",\n        \"participationId\": \"TEST-536779508951\",\n        \"contacts\": {\n          \"phone\": \"+79801611004\",\n          \"email\": \"pa.test.01@example.com\"\n        },\n        \"status\": {\n          \"startDate\": \"2024-01-26\"\n        },\n        \"fl\": {\n          \"lastName\": \"Петров\",\n          \"firstName\": \"Алексей\",\n          \"middleName\": \"Анатольевич\",\n          \"birthDate\": \"1979-12-01\",\n          \"birthPlace\": \"гор. Магнитогорск Челябинской области\",\n          \"citizenshipCode\": \"RU\"\n        },\n        \"address\": {\n          \"registration\": {\n            \"addressLine\": \"350063, Краснодарский край, г Краснодар, ул им. Пушкина, д 6, кв 20\",\n            \"countryCode\": \"RU\"\n          }\n        },\n        \"idDoc\": {\n          \"typeCode\": \"21\",\n          \"typeName\": \"Паспорт РФ\",\n          \"series\": \"4507\",\n          \"number\": \"360952\",\n          \"issueDate\": \"2004-03-29\",\n          \"issuer\": \"ГУ МВД РОССИИ ПО Г. МОСКВЕ\",\n          \"issuerCode\": \"770-001\",\n          \"isForeignIdDoc\": false\n        },\n        \"tax\": {\n          \"usTaxResident\": false,\n          \"usResident\": false\n        }\n      }\n    },\n    \"context\": {\n      \"currentDate\": \"2026-03-30\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"init returns state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"state is terminal COMPLETE\", function () { pm.expect(pm.response.json().status).to.eql(\"COMPLETE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute on terminal state",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"returns 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"error detail is XRuntimeError\", function () { pm.expect(pm.response.json().details.name).to.eql(\"XRuntimeError\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "14 Error inconsistent currentStep metadata",
+      "item": [
+        {
+          "name": "Init",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "init"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processId\": \"postman-error-bad-meta\",\n  \"application\": {\n    \"payload\": {\n      \"beneficiary\": {\n        \"type\": \"FL_RESIDENT\",\n        \"inn\": \"744404355804\",\n        \"participationId\": \"TEST-536779508951\",\n        \"contacts\": {\n          \"phone\": \"+79801611004\",\n          \"email\": \"pa.test.01@example.com\"\n        },\n        \"status\": {\n          \"startDate\": \"2024-01-26\"\n        },\n        \"fl\": {\n          \"lastName\": \"Петров\",\n          \"firstName\": \"Алексей\",\n          \"middleName\": \"Анатольевич\",\n          \"birthDate\": \"1979-12-01\",\n          \"birthPlace\": \"гор. Магнитогорск Челябинской области\",\n          \"citizenshipCode\": \"RU\"\n        },\n        \"address\": {\n          \"registration\": {\n            \"addressLine\": \"350063, Краснодарский край, г Краснодар, ул им. Пушкина, д 6, кв 20\",\n            \"countryCode\": \"RU\"\n          }\n        },\n        \"idDoc\": {\n          \"typeCode\": \"21\",\n          \"typeName\": \"Паспорт РФ\",\n          \"series\": \"4507\",\n          \"number\": \"360952\",\n          \"issueDate\": \"2004-03-29\",\n          \"issuer\": \"ГУ МВД РОССИИ ПО Г. МОСКВЕ\",\n          \"issuerCode\": \"770-001\",\n          \"isForeignIdDoc\": false\n        },\n        \"tax\": {\n          \"usTaxResident\": false,\n          \"usResident\": false\n        }\n      }\n    },\n    \"context\": {\n      \"currentDate\": \"2026-03-30\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"init returns state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step with mutated currentStepSubtype",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{modifiedState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const state = JSON.parse(pm.collectionVariables.get(\"processState\"));",
+                  "state.currentStepSubtype = \"DECISIONS\";",
+                  "pm.collectionVariables.set(\"modifiedState\", JSON.stringify(state));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"returns 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"error mentions inconsistent metadata\", function () { pm.expect(pm.response.json().error).to.match(/inconsistent/i); });",
+                  "pm.test(\"error detail is XRuntimeError\", function () { pm.expect(pm.response.json().details.name).to.eql(\"XRuntimeError\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "15 Error missing currentStepId in preparedFlow",
+      "item": [
+        {
+          "name": "Init",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "init"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processId\": \"postman-error-missing-step\",\n  \"application\": {\n    \"payload\": {\n      \"beneficiary\": {\n        \"type\": \"FL_RESIDENT\",\n        \"inn\": \"744404355804\",\n        \"participationId\": \"TEST-536779508951\",\n        \"contacts\": {\n          \"phone\": \"+79801611004\",\n          \"email\": \"pa.test.01@example.com\"\n        },\n        \"status\": {\n          \"startDate\": \"2024-01-26\"\n        },\n        \"fl\": {\n          \"lastName\": \"Петров\",\n          \"firstName\": \"Алексей\",\n          \"middleName\": \"Анатольевич\",\n          \"birthDate\": \"1979-12-01\",\n          \"birthPlace\": \"гор. Магнитогорск Челябинской области\",\n          \"citizenshipCode\": \"RU\"\n        },\n        \"address\": {\n          \"registration\": {\n            \"addressLine\": \"350063, Краснодарский край, г Краснодар, ул им. Пушкина, д 6, кв 20\",\n            \"countryCode\": \"RU\"\n          }\n        },\n        \"idDoc\": {\n          \"typeCode\": \"21\",\n          \"typeName\": \"Паспорт РФ\",\n          \"series\": \"4507\",\n          \"number\": \"360952\",\n          \"issueDate\": \"2004-03-29\",\n          \"issuer\": \"ГУ МВД РОССИИ ПО Г. МОСКВЕ\",\n          \"issuerCode\": \"770-001\",\n          \"isForeignIdDoc\": false\n        },\n        \"tax\": {\n          \"usTaxResident\": false,\n          \"usResident\": false\n        }\n      }\n    },\n    \"context\": {\n      \"currentDate\": \"2026-03-30\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"init returns state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Step with missing currentStepId",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/step",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "step"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{modifiedState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const state = JSON.parse(pm.collectionVariables.get(\"processState\"));",
+                  "state.currentStepId = \"missing_step\";",
+                  "pm.collectionVariables.set(\"modifiedState\", JSON.stringify(state));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"returns 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"error mentions missing step\", function () { pm.expect(pm.response.json().error).to.match(/missing_step|not present in preparedFlow/i); });",
+                  "pm.test(\"error detail is XRuntimeError\", function () { pm.expect(pm.response.json().details.name).to.eql(\"XRuntimeError\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "16 Error execute on non-PROCESS step",
+      "item": [
+        {
+          "name": "Init",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "init"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processId\": \"postman-error-non-process\",\n  \"application\": {\n    \"payload\": {\n      \"beneficiary\": {\n        \"type\": \"FL_RESIDENT\",\n        \"inn\": \"744404355804\",\n        \"participationId\": \"TEST-536779508951\",\n        \"contacts\": {\n          \"phone\": \"+79801611004\",\n          \"email\": \"pa.test.01@example.com\"\n        },\n        \"status\": {\n          \"startDate\": \"2024-01-26\"\n        },\n        \"fl\": {\n          \"lastName\": \"Петров\",\n          \"firstName\": \"Алексей\",\n          \"middleName\": \"Анатольевич\",\n          \"birthDate\": \"1979-12-01\",\n          \"birthPlace\": \"гор. Магнитогорск Челябинской области\",\n          \"citizenshipCode\": \"RU\"\n        },\n        \"address\": {\n          \"registration\": {\n            \"addressLine\": \"350063, Краснодарский край, г Краснодар, ул им. Пушкина, д 6, кв 20\",\n            \"countryCode\": \"RU\"\n          }\n        },\n        \"idDoc\": {\n          \"typeCode\": \"21\",\n          \"typeName\": \"Паспорт РФ\",\n          \"series\": \"4507\",\n          \"number\": \"360952\",\n          \"issueDate\": \"2004-03-29\",\n          \"issuer\": \"ГУ МВД РОССИИ ПО Г. МОСКВЕ\",\n          \"issuerCode\": \"770-001\",\n          \"isForeignIdDoc\": false\n        },\n        \"tax\": {\n          \"usTaxResident\": false,\n          \"usResident\": false\n        }\n      }\n    },\n    \"context\": {\n      \"currentDate\": \"2026-03-30\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"init returns state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute with terminal current step",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{modifiedState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const state = JSON.parse(pm.collectionVariables.get(\"processState\"));",
+                  "state.status = \"ACTIVE\";",
+                  "state.result = null;",
+                  "state.currentStepId = \"finish_approve\";",
+                  "state.currentStepType = \"TERMINAL\";",
+                  "state.currentStepSubtype = \"COMPLETE\";",
+                  "pm.collectionVariables.set(\"modifiedState\", JSON.stringify(state));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"returns 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"error says only PROCESS steps\", function () { pm.expect(pm.response.json().error).to.match(/Only PROCESS steps/i); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "17 Error switch without decision outcome",
+      "item": [
+        {
+          "name": "Init",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/init",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "init"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"processId\": \"postman-error-switch-outcome\",\n  \"application\": {\n    \"payload\": {\n      \"beneficiary\": {\n        \"type\": \"FL_RESIDENT\",\n        \"inn\": \"744404355804\",\n        \"participationId\": \"TEST-536779508951\",\n        \"contacts\": {\n          \"phone\": \"+79801611004\",\n          \"email\": \"pa.test.01@example.com\"\n        },\n        \"status\": {\n          \"startDate\": \"2024-01-26\"\n        },\n        \"fl\": {\n          \"lastName\": \"Петров\",\n          \"firstName\": \"Алексей\",\n          \"middleName\": \"Анатольевич\",\n          \"birthDate\": \"1979-12-01\",\n          \"birthPlace\": \"гор. Магнитогорск Челябинской области\",\n          \"citizenshipCode\": \"RU\"\n        },\n        \"address\": {\n          \"registration\": {\n            \"addressLine\": \"350063, Краснодарский край, г Краснодар, ул им. Пушкина, д 6, кв 20\",\n            \"countryCode\": \"RU\"\n          }\n        },\n        \"idDoc\": {\n          \"typeCode\": \"21\",\n          \"typeName\": \"Паспорт РФ\",\n          \"series\": \"4507\",\n          \"number\": \"360952\",\n          \"issueDate\": \"2004-03-29\",\n          \"issuer\": \"ГУ МВД РОССИИ ПО Г. МОСКВЕ\",\n          \"issuerCode\": \"770-001\",\n          \"isForeignIdDoc\": false\n        },\n        \"tax\": {\n          \"usTaxResident\": false,\n          \"usResident\": false\n        }\n      }\n    },\n    \"context\": {\n      \"currentDate\": \"2026-03-30\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"init returns state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{processState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"execute returns updated state\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"processState\", pm.response.text());",
+                  "pm.test(\"state is on SWITCH\", function () { pm.expect(pm.response.json().currentStepSubtype).to.eql(\"SWITCH\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Execute SWITCH without decision outcome",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/execute",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "execute"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{modifiedState}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const state = JSON.parse(pm.collectionVariables.get(\"processState\"));",
+                  "state.context.decisions = {};",
+                  "pm.collectionVariables.set(\"modifiedState\", JSON.stringify(state));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"returns 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"error mentions unresolved decision set\", function () { pm.expect(pm.response.json().error).to.match(/Decision set is not resolved|outcome/i); });",
+                  "pm.test(\"error detail is XRuntimeError\", function () { pm.expect(pm.response.json().details.name).to.eql(\"XRuntimeError\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

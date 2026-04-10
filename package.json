@@ -1,0 +1,25 @@
+{
+  "name": "beneficiary-processor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "test:lifecycle": "node scripts/run-lifecycle-samples.js",
+    "test:postman": "node scripts/validate-postman.js"
+  },
+  "dependencies": {
+    "@processengine/decisions": "latest",
+    "@processengine/flows": "^2.2.0",
+    "@processengine/mappings": "latest",
+    "@processengine/rules": "latest",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.0"
+  }
+}

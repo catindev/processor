@@ -1,0 +1,9 @@
+{
+  "artifactSetId": "beneficiary.fl_resident.validation.mvp",
+  "artifactSetVersion": "v1",
+  "flow": "flow.snapshot.v1.cjs",
+  "rules": "rules.snapshot.v1.json",
+  "mapping": "mapping.snapshot.v1.cjs",
+  "decision": "decision.snapshot.v1.cjs",
+  "customOperators": "custom-operators.v1.cjs"
+}

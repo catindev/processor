@@ -1,0 +1,48 @@
+{
+  "context": {
+    "pipelineId": "entrypoints.fl_resident.full_validation",
+    "currentDate": "2026-03-30"
+  },
+  "payload": {
+    "beneficiary": {
+      "type": "FL_RESIDENT",
+      "inn": "511201186251",
+      "participationId": "TEST-552976161977",
+      "contacts": {
+        "phone": "+79632449030",
+        "email": "pa.test.02@example.com"
+      },
+      "status": {
+        "startDate": "2023-05-29"
+      },
+      "fl": {
+        "lastName": "Стаценко",
+        "firstName": "Анастасия",
+        "middleName": "Владимировна",
+        "birthDate": "1999-11-12",
+        "birthPlace": "г. Мурманск",
+        "citizenshipCode": "RU"
+      },
+      "address": {
+        "registration": {
+          "addressLine": "Мурманская обл, г Снежногорск, ул Мира, д 12, кв 187",
+          "countryCode": "US"
+        }
+      },
+      "idDoc": {
+        "typeCode": "21",
+        "typeName": "Паспорт РФ",
+        "series": "4719",
+        "number": "671983",
+        "issueDate": "2019-11-13",
+        "issuer": "УМВД РОССИИ ПО МУРМАНСКОЙ ОБЛАСТИ",
+        "issuerCode": "510-001",
+        "isForeignIdDoc": false
+      },
+      "tax": {
+        "usTaxResident": false,
+        "usResident": false
+      }
+    }
+  }
+}

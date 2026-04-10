@@ -1,0 +1,50 @@
+{
+  "processId": "local-approve",
+  "application": {
+    "payload": {
+      "beneficiary": {
+        "type": "FL_RESIDENT",
+        "inn": "744404355804",
+        "participationId": "TEST-536779508951",
+        "contacts": {
+          "phone": "+79801611004",
+          "email": "pa.test.01@example.com"
+        },
+        "status": {
+          "startDate": "2024-01-26"
+        },
+        "fl": {
+          "lastName": "Петров",
+          "firstName": "Алексей",
+          "middleName": "Анатольевич",
+          "birthDate": "1979-12-01",
+          "birthPlace": "гор. Магнитогорск Челябинской области",
+          "citizenshipCode": "RU"
+        },
+        "address": {
+          "registration": {
+            "addressLine": "350063, Краснодарский край, г Краснодар, ул им. Пушкина, д 6, кв 20",
+            "countryCode": "RU"
+          }
+        },
+        "idDoc": {
+          "typeCode": "21",
+          "typeName": "Паспорт РФ",
+          "series": "4507",
+          "number": "360952",
+          "issueDate": "2004-03-29",
+          "issuer": "ГУ МВД РОССИИ ПО Г. МОСКВЕ",
+          "issuerCode": "770-001",
+          "isForeignIdDoc": false
+        },
+        "tax": {
+          "usTaxResident": false,
+          "usResident": false
+        }
+      }
+    },
+    "context": {
+      "currentDate": "2026-03-30"
+    }
+  }
+}

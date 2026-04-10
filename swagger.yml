@@ -1,0 +1,442 @@
+openapi: 3.1.0
+info:
+  title: Beneficiary Processor HTTP API
+  version: 1.0.0
+  summary: HTTP facade over ProcessEngine process lifecycle for the MVP validation flow
+  description: >
+    Current MVP API exposes Host-facing transport lifecycle for PROCESS steps:
+    init, step, execute, health.
+    EFFECT/WAIT lifecycle methods are intentionally not exposed yet.
+
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Health
+  - name: Lifecycle
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, artifactSetVersion]
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  artifactSetVersion:
+                    type: string
+
+  /init:
+    post:
+      tags: [Lifecycle]
+      summary: Create initial process state
+      operationId: initProcess
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InitRequest"
+      responses:
+        "200":
+          description: Initial process state created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessState"
+        "400":
+          description: Invalid request shape
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Runtime contract violation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal processor error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /step:
+    post:
+      tags: [Lifecycle]
+      summary: Get current normalized step
+      description: >
+        Returns the current normalized step materialized by flows.
+        Host must treat selectedNextStepId on ROUTE and SWITCH as observability only and must not use it for routing decisions.
+      operationId: planStep
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProcessState"
+      responses:
+        "200":
+          description: Current normalized step
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NormalizedStep"
+        "400":
+          description: Invalid request shape
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Runtime contract violation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal processor error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /execute:
+    post:
+      tags: [Lifecycle]
+      summary: Advance current PROCESS step and return new process state
+      description: >
+        Host-facing convenience facade for PROCESS-step advancement.
+        For RULES, MAPPINGS, and DECISIONS it executes the runtime module and reduces the output.
+        For ROUTE and SWITCH it commits the already resolved transition via reduce with null output.
+        For EFFECT, WAIT, and TERMINAL it returns 409.
+      operationId: executeStep
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProcessState"
+      responses:
+        "200":
+          description: New process state after advancing current PROCESS step
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessState"
+        "400":
+          description: Invalid request shape
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Runtime contract violation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Internal processor error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    InitRequest:
+      type: object
+      additionalProperties: false
+      required: [processId, application]
+      properties:
+        processId:
+          type: string
+          minLength: 1
+          description: Stable Host-generated process instance id
+        application:
+          $ref: "#/components/schemas/ApplicationInput"
+
+    ApplicationInput:
+      type: object
+      additionalProperties: false
+      required: [payload, context]
+      properties:
+        payload:
+          type: object
+          additionalProperties: true
+          description: Business payload for process start
+        context:
+          type: object
+          additionalProperties: true
+          description: Execution context required by rules runtime
+
+    ProcessState:
+      type: object
+      additionalProperties: false
+      required:
+        - processId
+        - id
+        - version
+        - status
+        - traceMode
+        - currentStepId
+        - currentStepType
+        - currentStepSubtype
+        - context
+        - history
+        - result
+        - meta
+      properties:
+        processId:
+          type: string
+          minLength: 1
+        id:
+          type: string
+          minLength: 1
+          description: Flow definition id
+        status:
+          type: string
+          enum: [ACTIVE, WAITING, COMPLETE, FAIL]
+        version:
+          type: string
+          minLength: 1
+          description: Flow definition version
+        traceMode:
+          type: string
+          enum: [off, basic, verbose]
+        currentStepId:
+          type: string
+        currentStepType:
+          type: string
+          enum: [PROCESS, EFFECT, WAIT, TERMINAL]
+        currentStepSubtype:
+          type: string
+        context:
+          $ref: "#/components/schemas/ProcessContext"
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/HistoryEntry"
+        result:
+          oneOf:
+            - type: "null"
+            - $ref: "#/components/schemas/TerminalResult"
+        meta:
+          type: object
+          additionalProperties: true
+
+    ProcessContext:
+      type: object
+      additionalProperties: false
+      required: [input, checks, facts, decisions, steps, effects]
+      properties:
+        input:
+          type: object
+          additionalProperties: false
+          required: [application]
+          properties:
+            application:
+              $ref: "#/components/schemas/ApplicationInput"
+        checks:
+          type: object
+          additionalProperties: true
+        facts:
+          type: object
+          additionalProperties: true
+        decisions:
+          type: object
+          additionalProperties: true
+        steps:
+          type: object
+          additionalProperties:
+            $ref: "#/components/schemas/StepTrace"
+        effects:
+          type: object
+          additionalProperties: true
+
+    HistoryEntry:
+      type: object
+      additionalProperties: true
+      required: [at, kind, stepId]
+      properties:
+        at:
+          type: string
+          format: date-time
+        kind:
+          type: string
+          enum: [STEP_COMPLETED, STEP_FAILED, STEP_WAITING, STEP_RESUMED]
+        stepId:
+          type: string
+
+    StepTrace:
+      type: object
+      additionalProperties: true
+      required: [status, startedAt, finishedAt, failureCode, reason]
+      properties:
+        status:
+          type: string
+          enum: [COMPLETED, WAITING, FAILED]
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        failureCode:
+          oneOf:
+            - type: string
+            - type: "null"
+        reason:
+          oneOf:
+            - type: string
+            - type: "null"
+        selectedNextStepId:
+          type: string
+
+    NormalizedStep:
+      oneOf:
+        - $ref: "#/components/schemas/ExecutableProcessStep"
+        - $ref: "#/components/schemas/RouteSwitchStep"
+        - $ref: "#/components/schemas/EffectStep"
+        - $ref: "#/components/schemas/WaitStep"
+        - $ref: "#/components/schemas/TerminalStep"
+
+    ExecutableProcessStep:
+      type: object
+      additionalProperties: false
+      required: [id, type, subtype, artefactId, input]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [PROCESS]
+        subtype:
+          type: string
+          enum: [RULES, MAPPINGS, DECISIONS]
+        artefactId:
+          type: string
+        input:
+          description: Materialized input resolved by Processor/flows
+          oneOf:
+            - type: object
+              additionalProperties: true
+            - type: array
+            - type: string
+            - type: number
+            - type: boolean
+            - type: "null"
+
+    RouteSwitchStep:
+      type: object
+      additionalProperties: false
+      required: [id, type, subtype, selectedNextStepId]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [PROCESS]
+        subtype:
+          type: string
+          enum: [ROUTE, SWITCH]
+        selectedNextStepId:
+          type: string
+
+    EffectStep:
+      type: object
+      additionalProperties: false
+      required: [id, type, subtype, operationId, input]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [EFFECT]
+        subtype:
+          type: string
+          enum: [COMMAND, CALL]
+        operationId:
+          type: string
+        input:
+          oneOf:
+            - type: object
+              additionalProperties: true
+            - type: array
+            - type: string
+            - type: number
+            - type: boolean
+            - type: "null"
+
+    WaitStep:
+      type: object
+      additionalProperties: false
+      required: [id, type, subtype, sourceStepId]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [WAIT]
+        subtype:
+          type: string
+          enum: [MESSAGE]
+        sourceStepId:
+          type: string
+        requestId:
+          type: string
+          description: Optional request id materialized by flows from context.effects[sourceStepId].requestId
+
+    TerminalStep:
+      type: object
+      additionalProperties: false
+      required: [id, type, subtype, result]
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [TERMINAL]
+        subtype:
+          type: string
+          enum: [COMPLETE, FAIL]
+        result:
+          $ref: "#/components/schemas/TerminalResult"
+
+    TerminalResult:
+      type: object
+      additionalProperties: false
+      required: [status, outcome]
+      properties:
+        status:
+          type: string
+          enum: [COMPLETE, FAIL]
+        outcome:
+          type: string
+          minLength: 1
+
+    ErrorResponse:
+      type: object
+      additionalProperties: true
+      required: [error]
+      properties:
+        error:
+          type: string
+        details:
+          type: object
+          additionalProperties: true

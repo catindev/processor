@@ -1,0 +1,120 @@
+
+> beneficiary-processor-v1@1.0.0 test:lifecycle
+> node scripts/run-lifecycle-samples.js
+
+[
+  {
+    "code": "FV-NEG-01",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "VALIDATION_REJECT"
+  },
+  {
+    "code": "FV-NEG-02",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "VALIDATION_REJECT"
+  },
+  {
+    "code": "FV-NEG-03",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "VALIDATION_REJECT"
+  },
+  {
+    "code": "FV-NEG-04",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "COMPLIANCE_REJECT"
+  },
+  {
+    "code": "FV-NEG-05",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "COMPLIANCE_REJECT"
+  },
+  {
+    "code": "FV-NEG-06",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "VALIDATION_REJECT"
+  },
+  {
+    "code": "FV-NEG-07",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "COMPLIANCE_REJECT"
+  },
+  {
+    "code": "FV-NEG-08",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "COMPLIANCE_REJECT"
+  },
+  {
+    "code": "FV-NEG-09",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "COMPLIANCE_REJECT"
+  },
+  {
+    "code": "FV-NEG-10",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "VALIDATION_REJECT"
+  },
+  {
+    "code": "FV-NEG-11",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "COMPLIANCE_REJECT"
+  },
+  {
+    "code": "FV-NEG-12",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "COMPLIANCE_REJECT"
+  },
+  {
+    "code": "FV-NEG-13",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "COMPLIANCE_REJECT"
+  },
+  {
+    "code": "FV-NEG-14",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "VALIDATION_REJECT"
+  },
+  {
+    "code": "FV-NEG-15",
+    "finalStatus": "FAIL",
+    "finalOutcome": "REJECT",
+    "resolutionClass": "VALIDATION_REJECT"
+  },
+  {
+    "code": "FV-NEG-16",
+    "finalStatus": "COMPLETE",
+    "finalOutcome": "APPROVE",
+    "resolutionClass": "CONTINUE_WITH_WARNINGS"
+  },
+  {
+    "code": "FV-POS-01",
+    "finalStatus": "COMPLETE",
+    "finalOutcome": "APPROVE",
+    "resolutionClass": "CONTINUE"
+  },
+  {
+    "code": "FV-POS-02",
+    "finalStatus": "COMPLETE",
+    "finalOutcome": "APPROVE",
+    "resolutionClass": "CONTINUE"
+  },
+  {
+    "code": "FV-POS-03",
+    "finalStatus": "COMPLETE",
+    "finalOutcome": "APPROVE",
+    "resolutionClass": "CONTINUE"
+  }
+]

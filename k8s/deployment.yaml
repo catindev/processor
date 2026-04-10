@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: beneficiary-processor-v1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: beneficiary-processor-v1
+  template:
+    metadata:
+      labels:
+        app: beneficiary-processor-v1
+    spec:
+      containers:
+        - name: beneficiary-processor-v1
+          image: your-registry/beneficiary-processor-v1:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: PROCESSOR_ARTIFACT_DIR
+              value: /app/artifacts/beneficiary-validation-v1
+            - name: PROCESSOR_ARTIFACT_SET
+              value: artifact-set.v1.json
+            - name: PROCESSOR_TRACE_MODE
+              value: off
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

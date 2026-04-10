@@ -1,0 +1,48 @@
+{
+  "context": {
+    "pipelineId": "entrypoints.fl_resident.full_validation",
+    "currentDate": "2026-03-30"
+  },
+  "payload": {
+    "beneficiary": {
+      "type": "FL_RESIDENT",
+      "inn": "366110509430",
+      "participationId": "TEST-553678199916",
+      "contacts": {
+        "phone": "+79257578736",
+        "email": "pa.test.03@example.com"
+      },
+      "status": {
+        "startDate": "2024-02-21"
+      },
+      "fl": {
+        "lastName": "Меркулов",
+        "firstName": "Олег",
+        "middleName": "Геннадьевич",
+        "birthDate": "1988-04-16",
+        "birthPlace": "USA, New York",
+        "citizenshipCode": "RU"
+      },
+      "address": {
+        "registration": {
+          "addressLine": "г Москва, ул Молдавская, д 2 к 1, кв 11",
+          "countryCode": "RU"
+        }
+      },
+      "idDoc": {
+        "typeCode": "21",
+        "typeName": "Паспорт РФ",
+        "series": "4518",
+        "number": "917951",
+        "issueDate": "2018-10-16",
+        "issuer": "ГУ МВД РОССИИ ПО Г. МОСКВЕ",
+        "issuerCode": "770-002",
+        "isForeignIdDoc": false
+      },
+      "tax": {
+        "usTaxResident": false,
+        "usResident": false
+      }
+    }
+  }
+}
